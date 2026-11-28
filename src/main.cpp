@@ -1,13 +1,15 @@
-#include "Game.hpp"
+#include "core/Application.hpp"
 #include <iostream>
 
 int main() {
     try {
-        Game game;
-        game.run();
+        Qeng::Application app;
+        return app.run();
     } catch (const std::exception& e) {
         std::cerr << "Fatal error: " << e.what() << '\n';
         return 1;
+    } catch (...) {
+        std::cerr << "Fetal error: Unknown exception occurred. \n";
+        return 2;
     }
-    return 0;
 } // main
