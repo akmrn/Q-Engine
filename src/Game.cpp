@@ -47,7 +47,14 @@ namespace Qeng
         });
 
         m_eventLoop.on(SDL_EVENT_KEY_DOWN, [this](const SDL_Event& e) {
-            if (e.key.scancode == SDL_SCANCODE_F11) {
+            if (e.key.scancode == SDL_SCANCODE_F11)
+            {
+                bool isFullscreen = SDL_GetWindowFlags(m_window.get()) & SDL_WINDOW_FULLSCREEN;
+                SDL_SetWindowFullscreen(m_window.get(), !isFullscreen);
+            }
+
+            if (e.key.scancode == SDL_SCANCODE_F9)
+            {
                 if (m_presentationMode == SDL_LOGICAL_PRESENTATION_LETTERBOX) {
                     m_presentationMode = SDL_LOGICAL_PRESENTATION_STRETCH;
                 } else {
