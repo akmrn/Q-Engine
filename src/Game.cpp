@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_video.h>
+
 #include <memory>      // Required for std::make_unique
 #include <iostream>
 #include <algorithm>   // Required for std::clamp
@@ -10,9 +11,11 @@ namespace Qeng
 {
     Game::Game()
         : m_sdl(SDL_INIT_VIDEO)
-        , m_window("My Game", 800, 600, SDL_WINDOW_RESIZABLE)
+        , m_window("My Game", 1280, 720, SDL_WINDOW_RESIZABLE)
         , m_renderer(m_window)
     {
+        m_renderer.set_logical_size(1280, 720);
+
         registerHandlers();
 
         try {
@@ -72,14 +75,9 @@ namespace Qeng
         if (keys[SDL_SCANCODE_UP])    m_playerY -= speed * deltaTime;
         if (keys[SDL_SCANCODE_DOWN])  m_playerY += speed * deltaTime;
 
-        // Get dynamic window size (logical coordinates)
-        auto [winWidth, winHeight] = m_window.size();
-        float windowWidth  = static_cast<float>(winWidth);
-        float windowHeight = static_cast<float>(winHeight);
-
         // Boundary check to keep the player inside the 800x600 window
-        m_playerX = std::clamp(m_playerX, 0.0f, windowWidth - m_texW);
-        m_playerY = std::clamp(m_playerY, 0.0f, windowHeight - m_texH);
+        m_playerX = std::clamp(m_playerX, 0.0f, 1280.0f - m_texW);
+        m_playerY = std::clamp(m_playerY, 0.0f, 720.0f - m_texH);
     }
 
     void Game::render()
