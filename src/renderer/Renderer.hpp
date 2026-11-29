@@ -4,6 +4,7 @@
 
 #include "../platform/Window.hpp"
 
+#include <SDL3/SDL_render.h>
 #include <utility>
 
 namespace Qeng
@@ -39,7 +40,7 @@ namespace Qeng
             void fill_rect(const SDL_FRect& rect, SDL_Color color);
 
             void set_vsync(bool enabled);
-            void set_logical_size(int width, int height);
+            void set_logical_size(int width, int height, SDL_RendererLogicalPresentation mode = SDL_LOGICAL_PRESENTATION_LETTERBOX);
             [[nodiscard]] std::pair<int, int> output_size() const noexcept;
 
         private:

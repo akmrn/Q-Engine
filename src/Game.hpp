@@ -25,6 +25,8 @@ namespace Qeng
 
         Qeng::EventLoop   m_eventLoop;
 
+        SDL_RendererLogicalPresentation m_presentationMode = SDL_LOGICAL_PRESENTATION_LETTERBOX;
+
         float m_playerX = 350.0f;
         float m_playerY = 250.0f;
         float m_texW    = 100.0f;

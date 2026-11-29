@@ -104,7 +104,7 @@ namespace Qeng
         }
     }
 
-    void Renderer::set_logical_size(int width, int height)
+    void Renderer::set_logical_size(int width, int height, SDL_RendererLogicalPresentation mode)
     {
         if (!SDL_SetRenderLogicalPresentation(
                 renderer_, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {

@@ -45,6 +45,17 @@ namespace Qeng
             if (e.key.scancode == SDL_SCANCODE_ESCAPE)
                 m_eventLoop.request_quit();
         });
+
+        m_eventLoop.on(SDL_EVENT_KEY_DOWN, [this](const SDL_Event& e) {
+            if (e.key.scancode == SDL_SCANCODE_F11) {
+                if (m_presentationMode == SDL_LOGICAL_PRESENTATION_LETTERBOX) {
+                    m_presentationMode = SDL_LOGICAL_PRESENTATION_STRETCH;
+                } else {
+                    m_presentationMode = SDL_LOGICAL_PRESENTATION_LETTERBOX;
+                }
+                m_renderer.set_logical_size(1280, 720, m_presentationMode);
+            }
+        });
     }
 
     void Game::run()
