@@ -107,7 +107,7 @@ namespace Qeng
     void Renderer::set_logical_size(int width, int height, SDL_RendererLogicalPresentation mode)
     {
         if (!SDL_SetRenderLogicalPresentation(
-                renderer_, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+                renderer_, width, height, mode)) {
             throw std::runtime_error(
                 std::format("SDL_SetRenderLogicalPresentation failed: {}", SDL_GetError()));
         }
