@@ -13,18 +13,17 @@ namespace Qeng
         : m_sdl(SDL_INIT_VIDEO)
         , m_window("My Game", 1280, 720, SDL_WINDOW_RESIZABLE)
         , m_renderer(m_window)
+        , m_resources(m_renderer)
     {
         m_renderer.set_logical_size(1280, 720);
 
         registerHandlers();
 
         try {
-            m_texture = std::make_unique<Texture>(
-                m_renderer.get(), "assets/images/player.png"
-            );
+            m_texture = m_resources.loadTexture("assets/images/player.png");
         } catch (const std::exception& e) {
             std::cerr << "Warning: could not load texture: " << e.what() << '\n';
-            // m_texture stays nullptr — game continues with a white rectangle
+            m_texture = nullptr;
         }
     }
 
@@ -37,7 +36,7 @@ namespace Qeng
             m_eventLoop.request_quit();
         });
 
-        m_eventLoop.on(SDL_EVENT_WINDOW_CLOSE_REQUESTED, [this](const SDL_Event& e) {
+        m_eventLoop.on(SDL_EVENT_WINDOW_CLOSE_REQUESTED, [this](const SDL_Event&) {
             m_eventLoop.request_quit();
         });
 

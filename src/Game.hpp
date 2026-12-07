@@ -10,6 +10,7 @@
 #include "platform/SDLContext.hpp"
 #include "platform/Window.hpp"
 #include "renderer/Renderer.hpp"
+#include "renderer/ResourceManager.hpp"
 #include "renderer/Texture.hpp"
 #include "events/EventLoop.hpp"
 
@@ -20,8 +21,9 @@ namespace Qeng
         Qeng::SDLContext m_sdl;
         Qeng::Window     m_window;
         Qeng::Renderer   m_renderer;
+        Qeng::ResourceManager m_resources;
 
-        std::unique_ptr<Texture> m_texture;
+        std::shared_ptr<Texture> m_texture;
 
         Qeng::EventLoop   m_eventLoop;
 
