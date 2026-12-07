@@ -25,3 +25,6 @@ core.*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Assets folder
+/assets
