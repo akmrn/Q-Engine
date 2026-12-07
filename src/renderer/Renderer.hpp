@@ -4,6 +4,7 @@
 
 #include "../platform/Window.hpp"
 
+#include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_render.h>
 #include <utility>
 
@@ -36,7 +37,11 @@ namespace Qeng
             /// Flip the back buffer to the screen.
             void present();
 
+            // First mode: draw the entire image (without cropping)
             void draw_texture(SDL_Texture* texture, const SDL_FRect* dest);
+            // Second mode: Drawing with frame cropping (for animation)
+            void draw_texture(SDL_Texture* texture, const SDL_FRect* src, const SDL_FRect* dest);
+
             void fill_rect(const SDL_FRect& rect, SDL_Color color);
 
             void set_vsync(bool enabled);

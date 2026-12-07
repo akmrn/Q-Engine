@@ -1,6 +1,7 @@
 #include "Game.hpp"
 
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_video.h>
 
 #include <memory>      // Required for std::make_unique
@@ -20,10 +21,12 @@ namespace Qeng
         registerHandlers();
 
         try {
-            m_texture = m_resources.loadTexture("assets/images/player.png");
+            auto sheet = m_resources.loadTexture("../Q-Engine/assets/images/player.png");
+            auto anim = Qeng::Animation::create_from_grid(sheet, 150, 150, 8, 0, 8, 0.125f, true);
+            m_playersprite = std::make_shared<AnimatedSprite>(anim);
         } catch (const std::exception& e) {
-            std::cerr << "Warning: could not load texture: " << e.what() << '\n';
-            m_texture = nullptr;
+            std::cerr << "Note: using fallback texture, animated sprite disabled: " << e.what() << '\n';
+            m_playersprite.reset();
         }
     }
 
@@ -95,19 +98,22 @@ namespace Qeng
         // Boundary check to keep the player inside the 800x600 window
         m_playerX = std::clamp(m_playerX, 0.0f, 1280.0f - m_texW);
         m_playerY = std::clamp(m_playerY, 0.0f, 720.0f - m_texH);
+
+        if (m_playersprite) { m_playersprite->update(deltaTime); }
     }
 
     void Game::render()
     {
         m_renderer.clear(SDL_Color{30, 30, 30, 255});
 
-        if (m_texture) {
-            SDL_FRect dest = { m_playerX, m_playerY, m_texW, m_texH };
-            m_renderer.draw_texture(m_texture->get(), &dest);
+        SDL_FRect dest = {m_playerX, m_playerY, m_texW, m_texH};
+
+        if (m_playersprite) {
+            m_playersprite->render(m_renderer, dest);
+        } else if (m_texture) {
+          m_renderer.draw_texture(m_texture->get(), &dest);
         } else {
-            // Fallback: white rectangle when texture is missing
-            SDL_FRect rect = { m_playerX, m_playerY, m_texW, m_texH };
-            m_renderer.fill_rect(rect, SDL_Color{255, 255, 255, 255});
+            m_renderer.fill_rect(dest, SDL_Color{255, 255, 255, 255});
         }
 
         m_renderer.present();

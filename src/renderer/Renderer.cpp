@@ -73,9 +73,15 @@ namespace Qeng
         }
     }
 
-    void Renderer::draw_texture(SDL_Texture *texture, const SDL_FRect *dest)
+    // Implementation of the first mode: It elegantly delegates the task to the second variant by passing nullptr as src.
+    void Renderer::draw_texture(SDL_Texture* texture, const SDL_FRect* dest)
     {
-        if (!SDL_RenderTexture(renderer_, texture, nullptr, dest))
+        draw_texture(texture, nullptr, dest);
+    }
+    // Implementation of the second mode: performs the main work using SDL
+    void Renderer::draw_texture(SDL_Texture *texture, const SDL_FRect* src, const SDL_FRect *dest)
+    {
+        if (!SDL_RenderTexture(renderer_, texture, src, dest))
         {
             throw std::runtime_error(
                 std::format("SDL_RenderTexture failed: {}", SDL_GetError()));

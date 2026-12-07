@@ -6,6 +6,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <memory>                    // Required for std::unique_ptr
+#include <optional>
 
 #include "platform/SDLContext.hpp"
 #include "platform/Window.hpp"
@@ -13,6 +14,7 @@
 #include "renderer/ResourceManager.hpp"
 #include "renderer/Texture.hpp"
 #include "events/EventLoop.hpp"
+#include "animation/AnimationSprite.hpp"
 
 namespace Qeng
 {
@@ -24,6 +26,7 @@ namespace Qeng
         Qeng::ResourceManager m_resources;
 
         std::shared_ptr<Texture> m_texture;
+        std::shared_ptr<Qeng::AnimatedSprite> m_playersprite;
 
         Qeng::EventLoop   m_eventLoop;
 
@@ -31,8 +34,8 @@ namespace Qeng
 
         float m_playerX = 350.0f;
         float m_playerY = 250.0f;
-        float m_texW    = 100.0f;
-        float m_texH    = 100.0f;
+        float m_texW    = 250.0f;
+        float m_texH    = 250.0f;
 
     public:
         Game();
