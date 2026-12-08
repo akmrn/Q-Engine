@@ -6,6 +6,7 @@
 
 #include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_render.h>
+#include <SDL3/SDL_surface.h>
 #include <utility>
 
 namespace Qeng
@@ -41,6 +42,8 @@ namespace Qeng
             void draw_texture(SDL_Texture* texture, const SDL_FRect* dest);
             // Second mode: Drawing with frame cropping (for animation)
             void draw_texture(SDL_Texture* texture, const SDL_FRect* src, const SDL_FRect* dest);
+            // Third mode: Drawing with frame cropping and flipping
+            void draw_texture(SDL_Texture* texture, const SDL_FRect* src, const SDL_FRect* dest, SDL_FlipMode flip);
 
             void fill_rect(const SDL_FRect& rect, SDL_Color color);
 

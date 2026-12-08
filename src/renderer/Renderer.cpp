@@ -1,6 +1,7 @@
 #include "Renderer.hpp"
 
 #include <SDL3/SDL_render.h>
+#include <SDL3/SDL_surface.h>
 #include <format>
 #include <stdexcept>
 #include <utility>
@@ -86,6 +87,26 @@ namespace Qeng
             throw std::runtime_error(
                 std::format("SDL_RenderTexture failed: {}", SDL_GetError()));
         }
+    }
+
+    void Renderer::draw_texture(SDL_Texture *texture, const SDL_FRect* src, const SDL_FRect *dest, SDL_FlipMode flip)
+    {
+        if (flip == SDL_FLIP_NONE)
+            {
+                if (!SDL_RenderTexture(renderer_, texture, src, dest))
+                {
+                    throw std::runtime_error(
+                        std::format("SDL_RenderTexture failed: {}", SDL_GetError()));
+                }
+            }
+            else
+            {
+                if (!SDL_RenderTextureRotated(renderer_, texture, src, dest, 0.0, nullptr, flip))
+                {
+                    throw std::runtime_error(
+                        std::format("SDL_RenderTextureRotated failed: {}", SDL_GetError()));
+                }
+            }
     }
 
     void Renderer::fill_rect(const SDL_FRect& rect, SDL_Color color)
