@@ -14,6 +14,7 @@ game
 *.a
 *.so
 *.dylib
+*.zip
 
 # Potential core dump files from Linux crashes
 /core
