@@ -1,17 +1,29 @@
+# ==========================================
+# Qeng Engine Makefile (Updated for Modular Player & Animation)
+# ==========================================
+
 # Target executable name
 TARGET := game
 
 # Compiler and flags
 CXX := g++
-# -Isrc allows absolute-style includes relative to src (e.g. #include "animation/AnimatedSprite.hpp")
-CXXFLAGS := -std=c++20 -Wall -Wextra -MMD -MP -Isrc
+CXXFLAGS := -std=c++20 -Wall -Wextra -MMD -MP \
+            -I. \
+            -Isrc \
+            -Isrc/renderer \
+            -Isrc/animation \
+            -Isrc/platform \
+            -Isrc/events \
+            -Isrc/core \
+            -Isrc/entities
+
 LDFLAGS := -lSDL3 -lSDL3_image
 
 # Directory structure
-SRC_DIR := src
+SRC_DIR := .
 OBJ_DIR := build
 
-# Automatically find all cpp files recursively inside the src directory
+# Automatically find all cpp files recursively
 SRCS := $(shell find $(SRC_DIR) -name '*.cpp')
 OBJS := $(SRCS:$(SRC_DIR)/%.cpp=$(OBJ_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
@@ -23,7 +35,7 @@ all: $(TARGET)
 
 # Final linking
 $(TARGET): $(OBJS)
-	@echo "Linking $@..."
+	@echo "Linking $(TARGET)..."
 	$(CXX) $(OBJS) -o $@ $(LDFLAGS)
 
 # Compile object files
@@ -32,14 +44,14 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
 	@echo "Compiling $<..."
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-# Run target for convenience
-run: $(TARGET)
-	./$(TARGET)
-
-# Include dependencies (for smart dependency tracking and incremental builds)
+# Include dependencies (smart incremental builds)
 -include $(DEPS)
+
+# Run shortcut
+run: all
+	./$(TARGET)
 
 # Clean up build artifacts
 clean:
-	@echo "Cleaning up..."
+	@echo "Cleaning up build directory and binaries..."
 	@rm -rf $(OBJ_DIR) $(TARGET)
