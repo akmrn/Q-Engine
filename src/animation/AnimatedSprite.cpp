@@ -1,4 +1,4 @@
-#include "AnimationSprite.hpp"
+#include "AnimatedSprite.hpp"
 #include "../renderer/Renderer.hpp"
 #include "../renderer/Texture.hpp"
 

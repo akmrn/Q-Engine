@@ -23,10 +23,10 @@ namespace Qeng
             ResourceManager& operator = (const ResourceManager&) = delete;
 
             // Load or get existing texture
-            std::shared_ptr<Texture> loadTexture(const std::string& path);
+            std::shared_ptr<Qeng::Texture> loadTexture(const std::string& path);
 
         private:
             Renderer& renderer_;
-            std::unordered_map<std::string, std::shared_ptr<Texture>> texture_;
+            std::unordered_map<std::string, std::shared_ptr<Qeng::Texture>> texture_;
     };
 } //namespace Qeng

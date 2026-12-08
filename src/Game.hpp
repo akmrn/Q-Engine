@@ -14,7 +14,7 @@
 #include "renderer/ResourceManager.hpp"
 #include "renderer/Texture.hpp"
 #include "events/EventLoop.hpp"
-#include "animation/AnimationSprite.hpp"
+#include "animation/AnimatedSprite.hpp"
 
 namespace Qeng
 {
