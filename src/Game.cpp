@@ -74,32 +74,52 @@ namespace Qeng
 
     void Game::run()
     {
-        Uint64 lastTicks = SDL_GetTicks();
-
+        // Fixed timestep game loop using accumulator pattern
+        // See "Fix Your Timestep" by Glenn Fiedler for detailed explanation
         while (!m_eventLoop.quit_requested()) {
-            Uint64 currentTicks = SDL_GetTicks();
-            float deltaTime = (currentTicks - lastTicks) / 1000.0f;
-            lastTicks = currentTicks;
+            // Begin new frame and calculate elapsed time
+            m_time.begin_frame(SDL_GetTicks());
 
-            // Cap delta time to prevent large jumps (e.g., when window is moved or debugger pauses)
-            if (deltaTime > 0.1f) {
-                deltaTime = 0.1f;
+            // Process SDL events (once per frame)
+            m_eventLoop.poll();
+
+            // Early exit if quit was requested during event processing
+            if (m_eventLoop.quit_requested())
+            {
+                break;
             }
 
-            m_eventLoop.poll();
-            update(deltaTime);
+            // Fixed timestep simulation: may run zero, one, or multiple times per frame
+            // - At 60 FPS: typically one tick per frame
+            // - At 30 FPS: typically two ticks per frame
+            // - At 120 FPS: one tick every two frames
+            // - After long pause: capped at MAX_TICKS_PER_FRAME to prevent spiral of death
+            while (m_time.should_tick())
+            {
+                const float fixedDt = m_time.get_fixed_dt();  // Always 1/60 second
+                update(fixedDt);
+                m_time.consume_tick();
+            }
+
+            // Render once per frame (regardless of number of simulation ticks)
             render();
         }
     }
 
     void Game::update(float deltaTime)
     {
+        // Note: Input state is polled from SDL's current keyboard state.
+        // In frames with multiple ticks, the same key state is used for all ticks.
+        // This is acceptable for this phase; a proper InputManager will handle
+        // press/release events correctly in future phases.
+
         // Delegate input handling to player
         if (m_player) {
             m_player->handle_input();
         }
 
         // Delegate entity updates to player
+        // Animation updates happen here via Player::update → AnimatedSprite::update
         if (m_player) {
             m_player->update(deltaTime, m_windowWidth, m_windowHeight);
         }

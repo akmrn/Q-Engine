@@ -13,6 +13,7 @@
 #include "renderer/ResourceManager.hpp"
 #include "events/EventLoop.hpp"
 #include "entities/Player.hpp"
+#include "core/TimeManager.hpp"
 
 namespace Qeng
 {
@@ -26,6 +27,7 @@ namespace Qeng
         Qeng::Renderer          m_renderer;
         Qeng::ResourceManager   m_resources;
         Qeng::EventLoop         m_eventLoop;
+        Qeng::TimeManager       m_time;
 
         // Game entities
         std::unique_ptr<Player> m_player;
