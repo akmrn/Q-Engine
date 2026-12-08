@@ -75,8 +75,8 @@ namespace Qeng
                 // Position and dimensions
                 float m_x;
                 float m_y;
-                float m_width = 150.0f;
-                float m_height = 150.0f;
+                float m_width = 200.0f;
+                float m_height = 200.0f;
 
                 // Movement properties
                 float m_velocityX = 0.0f;
