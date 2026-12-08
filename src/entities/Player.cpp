@@ -41,7 +41,7 @@ Player::Player(ResourceManager& resources, float initialX, float initialY)
         // ============================================================
 
         // Load idle animation from its own texture file
-        auto idleTexture = resources.loadTexture(idleTexturePath);
+        auto idleTexture = resources.loadTexture(idleTexturePath, Qeng::TextureFilter::Nearest);
         m_idleAnimation = Animation::create_from_grid(
             idleTexture,
             idleFrameWidth,
@@ -54,7 +54,7 @@ Player::Player(ResourceManager& resources, float initialX, float initialY)
         );
 
         // Load walk animation from its own texture file
-        auto walkTexture = resources.loadTexture(walkTexturePath);
+        auto walkTexture = resources.loadTexture(walkTexturePath, Qeng::TextureFilter::Nearest);
         m_walkAnimation = Animation::create_from_grid(
             walkTexture,
             walkFrameWidth,
