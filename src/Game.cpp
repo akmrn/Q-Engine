@@ -1,32 +1,34 @@
 #include "Game.hpp"
 
 #include <SDL3/SDL_events.h>
-#include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_video.h>
-
-#include <memory>      // Required for std::make_unique
 #include <iostream>
-#include <algorithm>   // Required for std::clamp
 
 namespace Qeng
 {
     Game::Game()
         : m_sdl(SDL_INIT_VIDEO)
-        , m_window("My Game", 1280, 720, SDL_WINDOW_RESIZABLE)
+        , m_window("Q-Engine", 1280, 720, SDL_WINDOW_RESIZABLE)
         , m_renderer(m_window)
         , m_resources(m_renderer)
     {
-        m_renderer.set_logical_size(1280, 720);
+        // Set up logical rendering resolution
+        m_renderer.set_logical_size(static_cast<int>(m_windowWidth), static_cast<int>(m_windowHeight));
 
+        // Register input and window event handlers
         registerHandlers();
 
         try {
-            auto sheet = m_resources.loadTexture("../Q-Engine/assets/images/player.png");
-            auto anim = Qeng::Animation::create_from_grid(sheet, 150, 150, 8, 0, 8, 0.125f, true);
-            m_playersprite = std::make_shared<AnimatedSprite>(anim);
+            // Initialize player at center of screen
+            const float initialX = (m_windowWidth - 150.0f) / 2.0f;  // Center horizontally
+            const float initialY = (m_windowHeight - 150.0f) / 2.0f; // Center vertically
+
+            m_player = std::make_unique<Player>(m_resources, initialX, initialY);
+
+            std::cout << "Game initialized successfully\n";
         } catch (const std::exception& e) {
-            std::cerr << "Note: using fallback texture, animated sprite disabled: " << e.what() << '\n';
-            m_playersprite.reset();
+            std::cerr << "FATAL: Failed to initialize game: " << e.what() << "\n";
+            throw; // Re-throw to prevent running with invalid state
         }
     }
 
@@ -35,6 +37,7 @@ namespace Qeng
 
     void Game::registerHandlers()
     {
+        // Quit on window close or quit event
         m_eventLoop.on(SDL_EVENT_QUIT, [this](const SDL_Event&) {
             m_eventLoop.request_quit();
         });
@@ -43,26 +46,28 @@ namespace Qeng
             m_eventLoop.request_quit();
         });
 
+        // ESC key quits the game
         m_eventLoop.on(SDL_EVENT_KEY_DOWN, [this](const SDL_Event& e) {
-            if (e.key.scancode == SDL_SCANCODE_ESCAPE)
+            if (e.key.scancode == SDL_SCANCODE_ESCAPE) {
                 m_eventLoop.request_quit();
+            }
         });
 
+        // F11 toggles fullscreen
         m_eventLoop.on(SDL_EVENT_KEY_DOWN, [this](const SDL_Event& e) {
-            if (e.key.scancode == SDL_SCANCODE_F11)
-            {
+            if (e.key.scancode == SDL_SCANCODE_F11) {
                 bool isFullscreen = SDL_GetWindowFlags(m_window.get()) & SDL_WINDOW_FULLSCREEN;
                 SDL_SetWindowFullscreen(m_window.get(), !isFullscreen);
             }
 
-            if (e.key.scancode == SDL_SCANCODE_F9)
-            {
+            // F9 toggles presentation mode (letterbox vs stretch)
+            if (e.key.scancode == SDL_SCANCODE_F9) {
                 if (m_presentationMode == SDL_LOGICAL_PRESENTATION_LETTERBOX) {
                     m_presentationMode = SDL_LOGICAL_PRESENTATION_STRETCH;
                 } else {
                     m_presentationMode = SDL_LOGICAL_PRESENTATION_LETTERBOX;
                 }
-                m_renderer.set_logical_size(1280, 720, m_presentationMode);
+                m_renderer.set_logical_size(static_cast<int>(m_windowWidth), static_cast<int>(m_windowHeight), m_presentationMode);
             }
         });
     }
@@ -76,8 +81,10 @@ namespace Qeng
             float deltaTime = (currentTicks - lastTicks) / 1000.0f;
             lastTicks = currentTicks;
 
-            // Cap delta time to prevent large jumps when the window is moved
-            if (deltaTime > 0.1f) deltaTime = 0.1f;
+            // Cap delta time to prevent large jumps (e.g., when window is moved or debugger pauses)
+            if (deltaTime > 0.1f) {
+                deltaTime = 0.1f;
+            }
 
             m_eventLoop.poll();
             update(deltaTime);
@@ -87,35 +94,32 @@ namespace Qeng
 
     void Game::update(float deltaTime)
     {
-        const bool* keys = SDL_GetKeyboardState(nullptr);
-        float speed = 300.0f; // pixels per second
+        // Delegate input handling to player
+        if (m_player) {
+            m_player->handle_input();
+        }
 
-        if (keys[SDL_SCANCODE_LEFT])  m_playerX -= speed * deltaTime;
-        if (keys[SDL_SCANCODE_RIGHT]) m_playerX += speed * deltaTime;
-        if (keys[SDL_SCANCODE_UP])    m_playerY -= speed * deltaTime;
-        if (keys[SDL_SCANCODE_DOWN])  m_playerY += speed * deltaTime;
+        // Delegate entity updates to player
+        if (m_player) {
+            m_player->update(deltaTime, m_windowWidth, m_windowHeight);
+        }
 
-        // Boundary check to keep the player inside the 800x600 window
-        m_playerX = std::clamp(m_playerX, 0.0f, 1280.0f - m_texW);
-        m_playerY = std::clamp(m_playerY, 0.0f, 720.0f - m_texH);
-
-        if (m_playersprite) { m_playersprite->update(deltaTime); }
+        // Future: Update other game systems here (enemies, particles, physics, etc.)
     }
 
     void Game::render()
     {
-        m_renderer.clear(SDL_Color{30, 30, 30, 255});
+        // Clear the screen with a dark background
+        m_renderer.clear(SDL_Color{30, 30, 40, 255});
 
-        SDL_FRect dest = {m_playerX, m_playerY, m_texW, m_texH};
-
-        if (m_playersprite) {
-            m_playersprite->render(m_renderer, dest);
-        } else if (m_texture) {
-          m_renderer.draw_texture(m_texture->get(), &dest);
-        } else {
-            m_renderer.fill_rect(dest, SDL_Color{255, 255, 255, 255});
+        // Delegate rendering to player
+        if (m_player) {
+            m_player->render(m_renderer);
         }
+
+        // Future: Render other game entities here (enemies, UI, effects, etc.)
 
         m_renderer.present();
     }
+
 } //namespace Qeng

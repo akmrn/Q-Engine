@@ -6,36 +6,35 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <memory>                    // Required for std::unique_ptr
-#include <optional>
 
 #include "platform/SDLContext.hpp"
 #include "platform/Window.hpp"
 #include "renderer/Renderer.hpp"
 #include "renderer/ResourceManager.hpp"
-#include "renderer/Texture.hpp"
 #include "events/EventLoop.hpp"
-#include "animation/AnimatedSprite.hpp"
+#include "entities/Player.hpp"
 
 namespace Qeng
 {
-    // The main game class — owns the window, renderer, and game state
-    class Game {
-        Qeng::SDLContext m_sdl;
-        Qeng::Window     m_window;
-        Qeng::Renderer   m_renderer;
-        Qeng::ResourceManager m_resources;
+    /// The main game class — owns the window, renderer, and high-level game orchestration.
+    /// Delegates entity-specific logic to specialized classes (e.g., Player).
+    class Game
+    {
+        // Core engine subsystems
+        Qeng::SDLContext        m_sdl;
+        Qeng::Window            m_window;
+        Qeng::Renderer          m_renderer;
+        Qeng::ResourceManager   m_resources;
+        Qeng::EventLoop         m_eventLoop;
 
-        std::shared_ptr<Texture> m_texture;
-        std::shared_ptr<Qeng::AnimatedSprite> m_playersprite;
+        // Game entities
+        std::unique_ptr<Player> m_player;
 
-        Qeng::EventLoop   m_eventLoop;
-
+        // Window configuration
+        const float m_windowWidth = 1280.0f;
+        const float m_windowHeight = 720.0f;
+        // Window presentaion mode
         SDL_RendererLogicalPresentation m_presentationMode = SDL_LOGICAL_PRESENTATION_LETTERBOX;
-
-        float m_playerX = 350.0f;
-        float m_playerY = 250.0f;
-        float m_texW    = 250.0f;
-        float m_texH    = 250.0f;
 
     public:
         Game();
@@ -47,11 +46,18 @@ namespace Qeng
         Game(Game&&) = delete;
         Game& operator = (Game&&) = delete;
 
+        /// Start and run the main game loop until quit is requested.
         void run();
 
     private:
+        /// Register SDL event handlers for window and input events
         void registerHandlers();
+
+        /// Update game state, player movement, and animations.
+        /// @param deltaTime Time elapsed since last frame in seconds
         void update(float deltaTime);
+
+        /// Render the current frame to the screen.
         void render();
     };
 } //namespace Qeng
