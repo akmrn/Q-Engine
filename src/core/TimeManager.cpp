@@ -4,7 +4,8 @@
 #include "TimeManager.hpp"
 #include <algorithm>
 
-namespace Qeng {
+namespace Qeng
+{
 
     void TimeManager::begin_frame(uint64_t current_ticks) noexcept
     {
