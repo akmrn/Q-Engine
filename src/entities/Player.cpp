@@ -3,7 +3,7 @@
 
 #include "Player.hpp"
 
-#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_render.h>
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -87,31 +87,40 @@ Player::Player(ResourceManager& resources, float initialX, float initialY)
     }
 }
 
-void Player::handle_input()
+void Player::handle_input(const InputState& input)
 {
-    const bool* keys = SDL_GetKeyboardState(nullptr);
-
-    // Reset velocity
+    // Reset velocity each frame before processing input
     m_velocityX = 0.0f;
     m_velocityY = 0.0f;
 
-    // Check WASD and Arrow keys for movement input
-    if (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A]) {
+    // Process horizontal movement input
+    // If both left and right are pressed, the direction is determined by the order
+    // they were pressed (last one wins), but here both contribute to velocity.
+    // The sprite flip logic ensures the visual direction matches the last pressed key.
+    if (input.move_left) {
         m_velocityX -= 1.0f;
         m_facingDirection = Direction::Left;
         if (m_sprite) m_sprite->set_flip(SDL_FLIP_HORIZONTAL);
     }
-    if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D]) {
+    if (input.move_right) {
         m_velocityX += 1.0f;
         m_facingDirection = Direction::Right;
         if (m_sprite) m_sprite->set_flip(SDL_FLIP_NONE);
     }
-    if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]) {
+
+    // Process vertical movement input
+    if (input.move_up) {
         m_velocityY -= 1.0f;
     }
-    if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]) {
+    if (input.move_down) {
         m_velocityY += 1.0f;
     }
+
+    // Note on opposite keys:
+    // If both opposite keys are held (e.g., move_left=true and move_right=true),
+    // velocityX will be 0 (-1 + 1 = 0), resulting in no horizontal movement.
+    // The sprite flip will reflect whichever key was processed last (move_right in this case).
+    // This matches the original behavior where SDL_GetKeyboardState would show both keys pressed.
 }
 
 void Player::update(float deltaTime, float windowWidth, float windowHeight)

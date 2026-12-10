@@ -9,6 +9,7 @@
 #include "../animation/AnimatedSprite.hpp"
 #include "../renderer/Renderer.hpp"
 #include "../renderer/ResourceManager.hpp"
+#include "../input/InputState.hpp"
 
 namespace Qeng
 {
@@ -41,7 +42,7 @@ namespace Qeng
 
             /// Process keyboard input and calculate velocity.
             /// Checks WASD and Arrow keys to determine movement direction.
-            void handle_input();
+            void handle_input(const InputState& input);
 
             /// Update player position, animation, and state based on velocity.
             /// @param deltaTime Time elapsed since last frame in seconds
@@ -62,28 +63,28 @@ namespace Qeng
 
         private:
             /// Transition to a new player state and update animation accordingly.
-                /// Only triggers animation change if state actually differs from current.
-                /// @param newState The state to transition to
-                void set_state(PlayerState newState);
+            /// Only triggers animation change if state actually differs from current.
+            /// @param newState The state to transition to
+            void set_state(PlayerState newState);
 
-                // Sprite and animation system
-                std::unique_ptr<AnimatedSprite> m_sprite;
-                std::shared_ptr<const Animation> m_idleAnimation;
-                std::shared_ptr<const Animation> m_walkAnimation;
-                PlayerState m_state = PlayerState::Idle;
+            // Sprite and animation system
+            std::unique_ptr<AnimatedSprite> m_sprite;
+            std::shared_ptr<const Animation> m_idleAnimation;
+            std::shared_ptr<const Animation> m_walkAnimation;
+            PlayerState m_state = PlayerState::Idle;
 
-                // Position and dimensions
-                float m_x;
-                float m_y;
-                float m_width = 200.0f;
-                float m_height = 200.0f;
+            // Position and dimensions
+            float m_x;
+            float m_y;
+            float m_width = 200.0f;
+            float m_height = 200.0f;
 
-                // Movement properties
-                float m_velocityX = 0.0f;
-                float m_velocityY = 0.0f;
-                float m_speed = 300.0f; // pixels per second
+            // Movement properties
+            float m_velocityX = 0.0f;
+            float m_velocityY = 0.0f;
+            float m_speed = 300.0f; // pixels per second
 
-                Direction m_facingDirection;
+            Direction m_facingDirection = Direction::Right;
 
     };
 
