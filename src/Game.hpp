@@ -5,15 +5,15 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
-#include <memory>                    // Required for std::unique_ptr
 
 #include "platform/SDLContext.hpp"
 #include "platform/Window.hpp"
 #include "renderer/Renderer.hpp"
 #include "renderer/ResourceManager.hpp"
 #include "events/EventLoop.hpp"
-#include "entities/Player.hpp"
 #include "core/TimeManager.hpp"
+#include "input/InputManager.hpp"
+#include "scene/SceneManager.hpp"
 
 namespace Qeng
 {
@@ -28,9 +28,8 @@ namespace Qeng
         Qeng::ResourceManager   m_resources;
         Qeng::EventLoop         m_eventLoop;
         Qeng::TimeManager       m_time;
-
-        // Game entities
-        std::unique_ptr<Player> m_player;
+        Qeng::InputManager      m_input;
+        Qeng::SceneManager      m_sceneManager;
 
         // Window configuration
         const float m_windowWidth = 1280.0f;
@@ -55,11 +54,7 @@ namespace Qeng
         /// Register SDL event handlers for window and input events
         void registerHandlers();
 
-        /// Update game state, player movement, and animations.
-        /// @param deltaTime Time elapsed since last frame in seconds
-        void update(float deltaTime);
-
-        /// Render the current frame to the screen.
-        void render();
+        /// Initialize and activate the initial scene (gameplay scene)
+        void initializeScene();
     };
 } //namespace Qeng
