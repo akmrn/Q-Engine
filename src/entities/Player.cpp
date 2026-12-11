@@ -22,20 +22,20 @@ Player::Player(ResourceManager& resources, float initialX, float initialY)
 
         // Idle animation configuration
         const char* idleTexturePath = "../Q-Engine/assets/images/idle.png";
-        const int idleFrameWidth = 150;
-        const int idleFrameHeight = 150;
-        const int idleColumns = 4;        // Total frames in the idle texture
+        const int idleFrameWidth = 128;
+        const int idleFrameHeight = 128;
+        const int idleColumns = 6;        // Total frames in the idle texture
         const int idleFirstFrame = 0;     // Start from frame 0
-        const int idleFrameCount = 4;     // Use all 4 frames
+        const int idleFrameCount = 6;     // Use all 4 frames
         const float idleFrameDuration = 0.15f; // 150ms per frame
 
         // Walk animation configuration
-        const char* walkTexturePath = "../Q-Engine/assets/images/Move.png";
-        const int walkFrameWidth = 150;
-        const int walkFrameHeight = 150;
-        const int walkColumns = 4;        // Total frames in the walk texture
+        const char* walkTexturePath = "../Q-Engine/assets/images/walk.png";
+        const int walkFrameWidth = 128;
+        const int walkFrameHeight = 128;
+        const int walkColumns = 10;        // Total frames in the walk texture
         const int walkFirstFrame = 0;     // Start from frame 0
-        const int walkFrameCount = 4;     // Use all 4 frames
+        const int walkFrameCount = 10;     // Use all 4 frames
         const float walkFrameDuration = 0.10f; // 100ms per frame (faster)
 
         // ============================================================
